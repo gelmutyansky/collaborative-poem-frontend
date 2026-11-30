@@ -13,8 +13,12 @@ const routes = [
 
   {
     path:     '/tv',
+    component: () => import('@/layouts/TVLayout.vue'),
     children: [
-      { path: '', component: () => import('@/pages/IndexPage.vue') },
+      {
+        path: '',
+        component: () => import('@/pages/TV/TVPage.vue')
+      },
     ],
   },
 
