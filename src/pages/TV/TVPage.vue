@@ -117,7 +117,8 @@ export default defineComponent({
           await this.getPlayersList()
         }
         else {
-          // todo: notify
+          console.error(e.message);
+          this.$error('Ошибка при получении статуса игры');
         }
       }
     },
@@ -135,7 +136,8 @@ export default defineComponent({
         this.players = players;
       }
       catch (e) {
-        // todo: notify
+        console.error(e.message);
+        this.$error('Ошибка при получении списка участников');
       }
     },
 
@@ -162,7 +164,8 @@ export default defineComponent({
             done(player, 'add-unique');
           }
           catch (e) {
-            // todo: notify
+            console.error(e.message);
+            this.$error('Ошибка при получении создании участника');
           }
         }
       }
@@ -170,14 +173,12 @@ export default defineComponent({
 
     async startGame() {
       if (!this.game.gameName) {
-        // todo
-
+        this.$warning('Введите название игры')
         return;
       }
 
       if (this.selectedPlayers.length < 2) {
-        // todo
-
+        this.$warning('Необходимо минимум 2 участника для начала игры')
         return;
       }
 
@@ -192,7 +193,8 @@ export default defineComponent({
         await this.getGameStatus();
       }
       catch (e) {
-        // todo: notify
+        console.error(e.message);
+        this.$error('Ошибка при запуске игры')
       }
     },
 
