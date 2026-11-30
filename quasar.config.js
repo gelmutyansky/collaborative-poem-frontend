@@ -65,6 +65,7 @@ export default defineConfig((/* ctx */) => {
       // vitePlugins: [
       //   [ 'package-name', { ..pluginOptions.. }, { server: true, client: true } ]
       // ]
+      vueOptionsAPI: true
     },
 
     // https://v2.quasar.dev/quasar-cli-vite/quasar-config-file#devserver
@@ -79,6 +80,7 @@ export default defineConfig((/* ctx */) => {
           rewrite:      (path) => path.replace(/^\/api/, ''),
         },
       },
+      allowedHosts: [ '.shares.zrok.io' ]
     },
 
     // https://v2.quasar.dev/quasar-cli-vite/quasar-config-file#framework
@@ -88,6 +90,7 @@ export default defineConfig((/* ctx */) => {
           progress: true,
           group:    false,
         },
+        dark: true,
       },
 
       // iconSet: 'material-icons', // Quasar icon set
