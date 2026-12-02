@@ -6,8 +6,9 @@ const routes = [
 
   {
     path:     '/player',
+    component: () => import('@/layouts/GamerLayout.vue'),
     children: [
-      { path: '', component: () => import('@/pages/IndexPage.vue') },
+      { path: '', component: () => import('@/pages/Gamers/GamerPage.vue') },
     ],
   },
 
