@@ -1,58 +1,56 @@
 <template>
   <q-page>
-    <div
+    <template
       v-if="hasActiveGame"
+      class="flex"
     >
       <GamerChoose
-        v-if="gamerMode.canChoose"
+        v-if="gamers.length > 1"
         :gamers="gamers"
         @reload-status="getGameStatus"
       />
 
       <template
-        v-else-if="gamerMode.canPlay"
-      >
-        <div
-          v-if="game.isFinished"
-        >
-          <!-- Чтение поэмы -->
-        </div>
-
-        <div
-          v-else-if="game.poemLinePosition === 0"
-        >
-          <!-- todo: Ожидайте начала игры; Загрузить аватарку -->
-        </div>
-
-        <div
-          v-else
-        >
-          <!-- todo: Сама игра: получение предыдущей строки; отправка своей строки; пинг состояния -->
-        </div>
-      </template>
-
-      <template
-        v-else-if="gamerMode.canDisconnect"
+        v-else-if="gamers.length === 0"
       >
         <!-- todo: Возможность выйти по большой кнопке -->
       </template>
-    </div>
 
-    <div
-      v-else
-    >
+      <template
+        v-else
+      >
+        <!-- todo: хэдер + выйти -->
 
-    </div>
+        <template
+          v-if="game.isFinished"
+        >
+          <!-- todo: Экран чтения поэмы -->
+        </template>
+
+        <template
+          v-else-if="game.poemLinePosition === 0"
+        >
+          <!-- todo: Ожидайте начала игры; Загрузить аватарку? -->
+        </template>
+
+        <GamerProgress
+          :poem-line-position="game.poemLinePosition"
+          :reload-status="getGameStatus"
+        />
+      </template>
+
+    </template>
   </q-page>
 </template>
 
 <script>
 import { defineComponent } from 'vue';
 import GamerChoose from "@/components/GamerChoose.vue";
+import GamerProgress from "@/components/GamerProgress.vue";
 
 export default defineComponent({
   name: 'PlayerPage',
-  components: { GamerChoose },
+  components: { GamerProgress, GamerChoose },
 
   data() {
     return {
@@ -61,14 +59,13 @@ export default defineComponent({
         gameName:         '',
         isFinished:       false,
         poemLinePosition: 0,
-        hasPoems:         false,
       },
       gamers:          [
         // {
         //   gamerId: 0,
-        //   playerId: 0,
         //   playerName: '',
         //   isPoemLineSubmitted: false,
+        //   isPoemReadable: false,
         // }
       ],
     }
@@ -112,35 +109,45 @@ export default defineComponent({
       return Boolean(this.game.gameId);
     },
 
-    gamerMode() {
-      let canChoose = false;
-      let canPlay = false;
-      let canDisconnect = false;
+    // gamer() {
+    //   if (this.gamers.length === 1) {
+    //     const {
+    //       playerName,
+    //       isPoemReadable,
+    //       isPoemLineSubmitted,
+    //     } = this.gamers[0];
+    //
+    //     return {
+    //       playerName,
+    //       isPoemReadable,
+    //       isPoemLineSubmitted,
+    //     }
+    //   }
+    //   else {
+    //     return {};
+    //   }
+    // }
 
-      if (this.gamers.length > 0) {
-        if (this.gamers.length > 1) {
-          canChoose = true;
-        }
-        else {
-          canPlay = true;
-        }
-      }
-      else {
-        canDisconnect = true;
-      }
-
-      return {
-        canChoose,
-        canPlay,
-        canDisconnect,
-      }
-    },
+    // gamerMode() {
+    //
+    //   // let choosingHimself = false;
+    //   // let notPlaying = false;
+    //
+    //   if (this.gamers.length > 1) {
+    //     // choosingHimself = true;
+    //   }
+    //   else if (this.gamers.length === 1) {
+    //
+    //   }
+    //   else {
+    //     // notPlaying = true;
+    //   }
+    //
+    //   // return {
+    //   //   choosingHimself,
+    //   //   notPlaying,
+    //   // }
+    // },
   },
-
-  watch: {
-    selectedGamerId() {
-      console.log(JSON.stringify(this.selectedGamerId))
-    }
-  }
 })
 </script>
