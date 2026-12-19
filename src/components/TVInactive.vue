@@ -1,6 +1,6 @@
 <template>
   <div
-    class="column window-height justify-center content-center"
+    class="flex row full-width content-center justify-around"
   >
     <q-form
       class="q-gutter-md"
