@@ -72,7 +72,7 @@
 
         <q-btn
           v-else
-          label="Отменить отправку"
+          label="Отменить и исправить"
           class="full-width"
           color="negative"
           icon="mdi-arrow-u-left-top"
@@ -169,7 +169,7 @@ export default defineComponent({
             isSent: true,
           })
 
-          // todo: ping reload status
+          await this.pingGameStatus();
         }
       }
       catch (e) {
@@ -180,7 +180,6 @@ export default defineComponent({
 
     async submitPoemLine() {
       if (this.isSubmitted) {
-        // todo: ??
         return;
       }
 
@@ -201,6 +200,8 @@ export default defineComponent({
         })
 
         this.poemLine = '';
+
+        await this.pingGameStatus();
       }
       catch (e) {
         console.error(e.message);
@@ -210,7 +211,6 @@ export default defineComponent({
 
     async unSubmitPoemLine() {
       if (!this.isSubmitted) {
-        // todo: ??
         return;
       }
 
@@ -227,7 +227,23 @@ export default defineComponent({
       }
     },
 
-    // todo: ping/check status
+    async pingGameStatus() {
+      if (!this.isSubmitted) {
+        return;
+      }
+
+      try {
+        const success = await this.reloadStatus();
+
+        if (success && this.isSubmitted) {
+          setTimeout(this.pingGameStatus, 1000)
+        }
+      }
+      catch (e) {
+        console.error(e.message);
+        this.$error('Ошибка при получении статуса игры');
+      }
+    },
   },
   computed: {
     isSubmitted() {
