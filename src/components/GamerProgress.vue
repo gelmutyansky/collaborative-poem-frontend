@@ -2,6 +2,17 @@
   <q-layout
     view="hHh lpR fFf"
   >
+    <q-header>
+      <q-toolbar>
+        <q-space/>
+        <q-btn
+          label="Выйти"
+          flat
+          @click="disconnect"
+        />
+      </q-toolbar>
+    </q-header>
+
     <q-page-container>
       <q-page
         class="content-end"
@@ -92,10 +103,10 @@ export default defineComponent({
   name: 'GamerProgress',
   data() {
     return {
-      poemLine: this.$q.localStorage.useStorage('poemLine', {
+      poemLine:       this.$q.localStorage.useStorage('poemLine', {
         default: () => '',
       }),
-      messages: [],
+      messages:       [],
       showSendButton: true,
     }
   },
@@ -242,6 +253,18 @@ export default defineComponent({
       catch (e) {
         console.error(e.message);
         this.$error('Ошибка при получении статуса игры');
+      }
+    },
+
+    async disconnect() {
+      try {
+        await this.$api.post('/gamers/disconnect');
+
+        await this.reloadStatus();
+      }
+      catch (e) {
+        console.error(e.message);
+        this.$error('Ошибка при выходе');
       }
     },
   },
