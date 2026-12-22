@@ -35,8 +35,8 @@
 import { defineComponent } from "vue";
 
 export default defineComponent({
-  name:  'TVProgress',
-  props: {
+  name:    'TVProgress',
+  props:   {
     gamers: {
       type: Array,
       default() {
@@ -57,10 +57,14 @@ export default defineComponent({
       let color;
       let textColor;
 
-      if (gamer.isPoemLineSubmitted) {
-        iconRight = 'check';
+      if (gamer.isPoemLineFinishSubmitted) {
+        iconRight = 'done_all';
         color = 'positive';
         textColor = 'black';
+      }
+      else if (gamer.isPoemLineStartSubmitted) {
+        iconRight = 'check';
+        color = 'primary';
       }
       else {
         iconRight = 'pending';
