@@ -1,23 +1,37 @@
 const routes = [
   {
     path:     '/',
-    redirect: '/player',
+    redirect: '/gamer',
   },
 
   {
-    path:     '/player',
+    path:      '/gamer',
     component: () => import('@/layouts/GamerLayout.vue'),
-    children: [
-      { path: '', component: () => import('@/pages/Gamers/GamerPage.vue') },
+    children:  [
+      {
+        path:      '',
+        name:      'GamerPage',
+        component: () => import('@/pages/Gamers/GamerPage.vue')
+      },
+      {
+        path:      'choose',
+        name:      'GamerChoose',
+        component: () => import('@/pages/Gamers/GamerChoose.vue')
+      },
+      {
+        path:      'progress',
+        name:      'GamerProgress',
+        component: () => import('@/pages/Gamers/GamerProgress.vue')
+      },
     ],
   },
 
   {
-    path:     '/tv',
+    path:      '/tv',
     component: () => import('@/layouts/TVLayout.vue'),
-    children: [
+    children:  [
       {
-        path: '',
+        path:      '',
         component: () => import('@/pages/TV/TVPage.vue')
       },
     ],

@@ -1,10 +1,9 @@
 <template>
-  <div
-    class="row window-height justify-center"
+  <q-page
+    class="content-center"
   >
-    <!-- Выбор за кого играть -->
     <q-form
-      class="q-gutter-md window-width content-center"
+      class="column q-pa-md"
       @submit="connect"
     >
       <q-select
@@ -14,7 +13,7 @@
         :options="gamers"
         option-value="gamerId"
         option-label="playerName"
-        class="q-mr-md"
+        class="q-pb-lg"
         filled
         emit-value
         map-options
@@ -26,7 +25,7 @@
         type="submit"
       />
     </q-form>
-  </div>
+  </q-page>
 </template>
 
 <script>
@@ -37,15 +36,34 @@ export default defineComponent({
   data() {
     return {
       selectedGamerId: null,
+      gamers:          [],
     }
   },
-  props: {
-    gamers: {
-      type: Array,
-      default: [],
-    },
-  },
   methods: {
+    async getGameStatus() {
+      try {
+        const {
+          data: {
+                  message: {
+                             gamers,
+                           }
+                }
+        } = await this.$api.get('/games/status');
+
+        if (gamers.length <= 1) {
+          // Мы не должны быть на этой странице, возвращаем обратно
+          this.$router.push({ name: 'GamerPage' });
+          return;
+        }
+
+        this.gamers = gamers;
+      }
+      catch (e) {
+        console.error(e.message);
+        this.$error('Ошибка при получении статуса игры');
+      }
+    },
+
     async connect() {
       if (!this.selectedGamerId) {
         this.$warning('Выберите себя в выпадающем списке');
@@ -57,7 +75,7 @@ export default defineComponent({
           gamerId: this.selectedGamerId,
         });
 
-        this.$emit('reload-status')
+        this.$router.push({ name: 'GamerPage' });
       }
       catch (e) {
         console.error(e.message);
@@ -66,6 +84,13 @@ export default defineComponent({
     }
   },
 
-  emits: ['reload-status']
+  async created() {
+    await this.getGameStatus();
+  },
+
+  unmounted() {
+    this.selectedGamerId = null;
+    this.gamers = [];
+  },
 })
 </script>
