@@ -35,7 +35,7 @@
 
         <q-btn
           v-if="gameState.isInProgress"
-          label="Следующая строка"
+          label="Следующий этап"
           color="black"
           outline
           @click="continuePoem"
@@ -46,7 +46,7 @@
         <q-toolbar-title
           shrink
         >
-          Строка: {{ game.poemLinePosition }}/{{ gamers.length }}
+          Этап: {{ game.poemLinePosition }}/{{ gamers.length }}
         </q-toolbar-title>
       </q-toolbar>
     </q-footer>
