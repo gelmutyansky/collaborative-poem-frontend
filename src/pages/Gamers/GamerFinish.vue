@@ -4,10 +4,10 @@
   >
     <q-header>
       <q-toolbar>
-        <!--        <q-toolbar-title>-->
-        <!--          &lt;!&ndash; todo: аватарка? &ndash;&gt;-->
-        <!--          {{ gamer.playerName }}-->
-        <!--        </q-toolbar-title>-->
+        <q-toolbar-title>
+          <!-- todo: аватарка? -->
+          {{ playerName }}
+        </q-toolbar-title>
         <q-space/>
         <q-btn
           label="Выйти"
@@ -79,6 +79,7 @@ export default defineComponent({
       messages:      [],
       isShowPoem:    false,
       isShowAuthors: false,
+      playerName:    '',
     }
   },
 
@@ -98,6 +99,8 @@ export default defineComponent({
           this.$router.push({ name: 'GamerPage' });
           return;
         }
+
+        this.playerName = gamers[0].playerName;
 
         await this.getDialogMessagesAll();
       }
@@ -149,6 +152,7 @@ export default defineComponent({
     this.messages = [];
     this.isShowPoem = false;
     this.isShowAuthors = false;
+    this.playerName = '';
   }
 })
 
