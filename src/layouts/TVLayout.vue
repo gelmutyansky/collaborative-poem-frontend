@@ -34,11 +34,19 @@
         />
 
         <q-btn
-          v-if="gameState.isInProgress"
+          v-if="gameState.isInProgress && game.poemLinePosition !== gamers.length"
           label="Следующий этап"
           color="black"
           outline
           @click="continuePoem"
+        />
+
+        <q-btn
+          v-if="gameState.isInProgress && game.poemLinePosition === gamers.length"
+          label="Завершить игру"
+          color="black"
+          outline
+          @click="finishGame"
         />
 
         <q-space/>
@@ -140,7 +148,18 @@ export default defineComponent({
         console.error(e.message);
         this.$error('Ошибка при пинге статуса игры');
       }
-    }
+    },
+
+    async finishGame() {
+      try {
+        await this.$api.post('/games/finish');
+        await this.getGameStatus();
+      }
+      catch (e) {
+        console.error(e.message);
+        this.$error('Ошибка при завершении игры');
+      }
+    },
   },
 
   async created() {
