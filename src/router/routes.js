@@ -23,6 +23,11 @@ const routes = [
         name:      'GamerProgress',
         component: () => import('@/pages/Gamers/GamerProgress.vue')
       },
+      {
+        path:      'finish',
+        name:      'GamerFinish',
+        component: () => import('@/pages/Gamers/GamerFinish.vue')
+      }
     ],
   },
 

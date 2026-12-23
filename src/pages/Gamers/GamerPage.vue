@@ -1,5 +1,5 @@
 <template>
-  <router-view />
+  <router-view/>
 </template>
 
 <script>
@@ -27,8 +27,7 @@ export default defineComponent({
           //  todo: Возможность выйти по большой кнопке
         }
         else if (game.isFinished) {
-          // todo: Экран чтения поэмы
-          console.log('is finished')
+          this.$router.push({ name: 'GamerFinish' });
         }
         else if (game.poemLinePosition === 0) {
           // todo: Ожидайте начала игры; Загрузить аватарку?
