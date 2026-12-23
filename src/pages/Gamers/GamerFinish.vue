@@ -19,13 +19,12 @@
 
     <q-page-container>
       <q-page
-        class="content-end"
+        v-if="isShowPoem"
+        class="content-center"
       >
         <div
           class="q-px-md"
         >
-          <!-- todo: Показать что-то когда ещё не открыт доступ -->
-
           <q-chat-message
             v-for="message in messages"
             v-bind="message"
@@ -52,6 +51,19 @@
           </q-chat-message>
         </div>
       </q-page>
+
+      <q-page
+        v-else
+        class="flex content-center justify-center "
+      >
+        <q-btn
+          label="Показать стихотворение"
+          size="lg"
+          icon="mdi-eye"
+          color="positive"
+          @click="isShowPoem = true"
+        />
+      </q-page>
     </q-page-container>
   </q-layout>
 </template>
@@ -65,6 +77,7 @@ export default defineComponent({
   data() {
     return {
       messages:      [],
+      isShowPoem:    false,
       isShowAuthors: false,
     }
   },
@@ -134,6 +147,7 @@ export default defineComponent({
 
   unmounted() {
     this.messages = [];
+    this.isShowPoem = false;
     this.isShowAuthors = false;
   }
 })
