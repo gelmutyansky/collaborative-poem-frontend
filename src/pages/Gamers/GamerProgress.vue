@@ -121,8 +121,8 @@ export default defineComponent({
       poemLinePosition: 0,
     }
   },
-  props:    {},
-  methods:  {
+
+  methods: {
     async getGameStatus(refreshDialogMessages = false) {
       try {
         const {
@@ -139,7 +139,6 @@ export default defineComponent({
           || game.isFinished
           || game.poemLinePosition === 0
         ) {
-          // this.clearData();
           this.$router.push({ name: 'GamerPage' });
           return;
         }
@@ -304,6 +303,7 @@ export default defineComponent({
       }
     },
   },
+
   computed: {
     isStartSent() {
       return this.gamer.isPoemLineStartSubmitted;
@@ -342,9 +342,11 @@ export default defineComponent({
       return text;
     },
   },
+
   async created() {
     await this.getGameStatus(true);
   },
+
   unmounted() {
     this.poemLineStart = '';
     this.poemLineFinish = '';
