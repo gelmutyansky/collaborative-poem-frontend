@@ -17,6 +17,7 @@
           <q-chat-message
             v-for="message in messages"
             v-bind="message"
+            :key="message.id"
             size="10"
             text-color="white"
             :bgColor="message.sent ? 'blue-10' : 'dark'"
@@ -152,8 +153,6 @@ export default defineComponent({
     },
 
     async getDialogMessages() {
-      let messages = [];
-
       try {
         const {
           data: {
@@ -163,7 +162,36 @@ export default defineComponent({
                 }
         } = await this.$api.get('/poems/lines/dialog');
 
-        messages = dialogMessages;
+        if (dialogMessages.length > 0) {
+          for (const [ index, dialogMessage ] of dialogMessages.entries()) {
+            const existingMessage = this.messages?.[index];
+
+            if (existingMessage) {
+              if (dialogMessage.id === existingMessage.id) {
+                if (dialogMessage.text.length === existingMessage.text.length) {
+                  // предполагаем, что всё одинаково и ничего не меняем
+                }
+                else {
+                  if (dialogMessage.text.length > existingMessage.text.length) {
+                    existingMessage.text.push(dialogMessage.text[dialogMessage.text.length - 1]);
+                  }
+                  else {
+                    existingMessage.text.pop();
+                  }
+                }
+              }
+              else {
+                this.messages[index] = dialogMessage;
+              }
+            }
+            else {
+              this.messages.push(dialogMessage);
+            }
+          }
+        }
+        else {
+          this.messages.length = 0;
+        }
 
         if (this.isFinishSent) {
           await this.pingGameStatus();
@@ -173,8 +201,6 @@ export default defineComponent({
         console.error(e.message);
         this.$error('Ошибка при получении строк текущего стихотворения')
       }
-
-      this.messages = messages;
     },
 
     async submitPoemLineStart() {
