@@ -1,8 +1,63 @@
 <template>
   <q-layout view="lHh Lpr lFf" class="bg-image">
+    <q-header
+      v-if="game.gameName"
+      class="bg-blue-grey text-white"
+    >
+      <q-toolbar>
+        <q-toolbar-title>
+          {{ game.gameName }}
+        </q-toolbar-title>
+      </q-toolbar>
+    </q-header>
+
     <q-page-container>
-      <router-view/>
+      <router-view
+        :game="game"
+        :gamers="gamers"
+        :is-game-loaded="isGameLoaded"
+        :game-state="gameState"
+        @get-game-status="getGameStatus"
+      />
     </q-page-container>
+
+    <q-footer
+      v-if="gamers.length"
+      class="bg-yellow-3 text-black"
+    >
+      <q-toolbar>
+        <q-btn
+          v-if="!gameState.isInProgress && gameState.isActive && !gameState.isFinished"
+          label="Запустить игру"
+          color="positive"
+          @click="continuePoem"
+        />
+
+        <q-btn
+          v-if="gameState.isInProgress && game.poemLinePosition !== gamers.length"
+          label="Следующий этап"
+          color="black"
+          outline
+          @click="continuePoem"
+        />
+
+        <q-btn
+          v-if="gameState.isInProgress && game.poemLinePosition === gamers.length"
+          label="Завершить игру"
+          color="black"
+          outline
+          @click="finishGame"
+        />
+
+        <q-space/>
+
+        <q-toolbar-title
+          shrink
+        >
+          Этап: {{ game.poemLinePosition }}/{{ gamers.length }}
+        </q-toolbar-title>
+      </q-toolbar>
+    </q-footer>
   </q-layout>
 </template>
 
@@ -10,7 +65,131 @@
 import { defineComponent } from 'vue'
 
 export default defineComponent({
-  name: 'TVLayout'
+  name: 'TVLayout',
+  data() {
+    return {
+      game:         {
+        gameId:           0,
+        gameName:         '',
+        isFinished:       false,
+        poemLinePosition: 0,
+      },
+      gamers:       [],
+      isGameLoaded: false,
+    }
+  },
+
+  methods: {
+    async getGameStatus() {
+      let success = false;
+
+      try {
+        const {
+          data: {
+                  message: {
+                             game,
+                             gamers,
+                           }
+                }
+        } = await this.$api.get('/games/status');
+
+        this.game = game;
+        this.gamers = gamers;
+
+        this.isGameLoaded = true;
+
+        success = true;
+      }
+      catch (e) {
+        const { data } = e.response;
+
+        if (data.message === 'game not active') {
+          this.isGameLoaded = true;
+          success = true;
+        }
+        else {
+          console.error(e.message);
+          this.$error('Ошибка при получении статуса игры');
+        }
+      }
+
+      return success;
+    },
+
+    async continuePoem() {
+      try {
+        await this.$api.post('/poems/continue');
+        await this.pingGameStatus();
+      }
+      catch (e) {
+        const { data } = e.response;
+
+        if (data.message === 'not ready') {
+          this.$warning('Не все игроки закончили текущую строку', {
+            position: 'center',
+          })
+        }
+        else {
+          console.error(e.message);
+          this.$error('Произошла ошибка');
+        }
+      }
+    },
+
+    async pingGameStatus() {
+      try {
+        const success = await this.getGameStatus();
+
+        if (success && this.gameState.isInProgress) {
+          setTimeout(this.pingGameStatus, 1000)
+        }
+      }
+      catch (e) {
+        console.error(e.message);
+        this.$error('Ошибка при пинге статуса игры');
+      }
+    },
+
+    async finishGame() {
+      try {
+        await this.$api.post('/games/finish');
+        await this.getGameStatus();
+      }
+      catch (e) {
+        console.error(e.message);
+        this.$error('Ошибка при завершении игры');
+      }
+    },
+  },
+
+  async created() {
+    await this.pingGameStatus();
+  },
+
+  computed: {
+    gameState() {
+      let isActive = false;
+      let isInProgress = false;
+      let isFinished = false;
+
+      if (this.game.gameId) {
+        isActive = true;
+
+        if (this.game.isFinished) {
+          isFinished = true;
+        }
+        else if (this.game.poemLinePosition >= 1) {
+          isInProgress = true;
+        }
+      }
+
+      return {
+        isActive,
+        isInProgress,
+        isFinished,
+      }
+    }
+  },
 })
 </script>
 
