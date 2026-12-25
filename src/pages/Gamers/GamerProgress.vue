@@ -50,12 +50,12 @@
     >
       <div class="q-pa-md column">
         <q-btn
-          v-if="isStartSent"
           label="Исправить предыдущую строку"
           class="q-mb-md"
-          color="negative"
-          flat
           icon="mdi-arrow-u-left-top"
+          :disable="!isStartSent"
+          :color="isStartSent ? 'negative' : 'grey-8'"
+          flat
           @click="unsubmitPoemLine"
         />
 
