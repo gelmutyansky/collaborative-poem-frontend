@@ -82,6 +82,13 @@
           filled
           @keyup.enter="submitPoemLineFinish"
         />
+
+        <q-input
+          v-else
+          model-value=""
+          disable
+          filled
+        />
       </div>
     </q-footer>
   </q-layout>
