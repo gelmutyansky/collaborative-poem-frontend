@@ -2,20 +2,10 @@
   <q-layout
     view="hHh lpR fFf"
   >
-    <q-header>
-      <q-toolbar>
-        <q-toolbar-title>
-          <!-- todo: аватарка? -->
-          {{ playerName }}
-        </q-toolbar-title>
-        <q-space/>
-        <q-btn
-          label="Выйти"
-          flat
-          @click="disconnect"
-        />
-      </q-toolbar>
-    </q-header>
+    <GamerHeader
+      :player-name="playerName"
+      @disconnected="getGameStatus"
+    />
 
     <q-page-container>
       <q-page
@@ -70,9 +60,11 @@
 
 <script>
 import { defineComponent } from "vue";
+import GamerHeader from "@/components/GamerHeader.vue";
 
 export default defineComponent({
-  name: 'GamerFinish',
+  name:       'GamerFinish',
+  components: { GamerHeader },
 
   data() {
     return {
@@ -130,17 +122,6 @@ export default defineComponent({
       }
 
       this.messages = messages;
-    },
-
-    async disconnect() {
-      try {
-        await this.$api.post('/gamers/disconnect');
-        await this.getGameStatus();
-      }
-      catch (e) {
-        console.error(e.message);
-        this.$error('Ошибка при выходе');
-      }
     },
   },
 
