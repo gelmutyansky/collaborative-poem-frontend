@@ -48,7 +48,9 @@
     <q-footer
       class="bg-dark-page"
     >
-      <div class="q-pa-md column">
+      <div
+        class="column q-pb-lg q-px-md"
+      >
         <q-btn
           label="Исправить предыдущую строку"
           class="q-mb-md"
