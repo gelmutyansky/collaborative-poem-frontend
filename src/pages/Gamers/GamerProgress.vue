@@ -49,17 +49,19 @@
       class="bg-dark-page"
     >
       <div
-        class="column q-pb-lg q-px-md"
+        class="column q-pb-lg q-px-md q-pt-md"
       >
-        <q-btn
-          label="Исправить предыдущую строку"
-          class="q-mb-md"
-          icon="mdi-arrow-u-left-top"
-          :disable="!isStartSent"
-          :color="isStartSent ? 'negative' : 'grey-8'"
-          flat
-          @click="unsubmitPoemLine"
-        />
+        <div class="flex justify-center">
+          <q-btn
+            label="Исправить предыдущую строку"
+            class="q-mb-md"
+            icon="mdi-arrow-u-left-top"
+            :disable="!isStartSent"
+            :color="isStartSent ? 'negative' : 'grey-8'"
+            flat
+            @click="unsubmitPoemLine"
+          />
+        </div>
 
         <q-input
           v-if="!isStartSent"
@@ -322,12 +324,7 @@ export default defineComponent({
         const isFreshPoem = this.poemLinePosition === 1;
 
         if (this.isStartSent) {
-          if (isFreshPoem) {
-            text = 'Продолжайте начатое стихотворение и введите вторую строку. Только её увидит следующий игрок и будет рифмовать по ней'
-          }
-          else {
-            text = 'Продолжайте стихотворение и введите вторую строку. Рифмовать с прошлой не надо, но по ней будет рифмовать следующий игрок';
-          }
+          text = 'Продолжайте стихотворение и введите вторую строку. Следующий игрок будет рифмовать по ней';
         }
         else {
           if (isFreshPoem) {
