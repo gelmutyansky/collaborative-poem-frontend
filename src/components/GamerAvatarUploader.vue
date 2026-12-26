@@ -11,8 +11,7 @@
           for="avatar"
         >
           <GamerChatMessage
-            v-for="message in exampleMessages"
-            :message="message"
+            :messages="exampleMessages"
           />
         </label>
       </div>

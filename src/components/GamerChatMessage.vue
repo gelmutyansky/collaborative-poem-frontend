@@ -1,10 +1,13 @@
 <template>
   <q-chat-message
+    v-for="message in messages"
     v-bind="message"
     size="10"
     text-color="white"
+    :key="message?.id"
     :name="message.playerName"
     :bgColor="message.sent ? 'blue-10' : 'dark'"
+    @click="$emit('click')"
   >
     <template #avatar>
       <GamerAvatar
@@ -24,18 +27,13 @@ export default defineComponent({
   components: { GamerAvatar },
 
   props: {
-    message: {
-      type:     Object,
-      default:  () => {
-        return {
-          id:         '',
-          sent:       false,
-          playerName: '',
-        }
-      },
-      required: true,
+    messages: {
+      type:    Array,
+      default: () => [],
     },
-  }
+  },
+
+  emits: [ 'click' ]
 })
 
 </script>
