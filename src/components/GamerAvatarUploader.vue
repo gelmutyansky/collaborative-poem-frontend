@@ -10,34 +10,10 @@
         <label
           for="avatar"
         >
-          <q-chat-message
-            text-color="white"
-            size="10"
-            bg-color="blue-10"
-            :text="['Пример первой строки', 'Пример второй строки']"
-            :name="gamer.playerName"
-          >
-            <template #avatar>
-              <q-avatar
-                v-if="avatarUrl"
-                class="q-message-avatar--received q-message-avatar--received"
-              >
-                <img
-                  alt="Аватарка"
-                  :src="avatarUrl"
-                />
-              </q-avatar>
-
-              <q-avatar
-                v-else-if="gamer.playerName"
-                color="grey"
-                text-color="white"
-                class="q-message-avatar--received q-message-avatar--received"
-              >
-                {{ gamer.playerName[0] }}
-              </q-avatar>
-            </template>
-          </q-chat-message>
+          <GamerChatMessage
+            v-for="message in exampleMessages"
+            :message="message"
+          />
         </label>
       </div>
 
@@ -101,11 +77,13 @@
 import { defineComponent } from "vue";
 import FileUpload from 'vue-upload-component';
 import Cropper from "cropperjs";
+import GamerChatMessage from "@/components/GamerChatMessage.vue";
 
 export default defineComponent({
   name: 'GamerAvatarUploader',
 
   components: {
+    GamerChatMessage,
     FileUpload,
   },
 
@@ -267,17 +245,24 @@ export default defineComponent({
   },
 
   computed: {
-    avatarUrl() {
-      let url = '';
+    exampleMessages() {
+      const avatarUrl = this.files.length > 0
+        ? this.files[0].url
+        : this.gamer.avatarUrl;
 
-      if (this.files.length > 0) {
-        url = this.files[0].url;
-      }
-      else {
-        url = this.gamer.avatarUrl;
-      }
-
-      return url;
+      return [
+        {
+          text:       [ 'Пример принятой первой строки', 'Пример принятой второй строки' ],
+          playerName: this.gamer.playerName,
+          avatarUrl:  avatarUrl
+        },
+        {
+          text:       [ 'Пример отправленной первой строки', 'Пример отправленной второй строки' ],
+          sent:       true,
+          playerName: this.gamer.playerName,
+          avatarUrl:  avatarUrl
+        },
+      ];
     }
   }
 })
