@@ -8,21 +8,22 @@
       @reload-status="getGameStatus"
     />
 
-    <TVFinished
-      v-else-if="gameState.isFinished"
-      @reload-status="getGameStatus"
-    />
+<!--    <TVFinished-->
+<!--      v-else-if="gameState.isFinished"-->
+<!--      @reload-status="getGameStatus"-->
+<!--    />-->
 
     <TVProgress
-      v-else-if="gameState.isInProgress"
+      v-else
       :gamers="gamers"
+      :game-state="gameState"
       @reload-status="getGameStatus"
     />
 
-    <TVStart
-      v-else-if="!gameState.isInProgress"
-      @reload-status="getGameStatus"
-    />
+<!--    <TVStart-->
+<!--      v-else-if="!gameState.isInProgress"-->
+<!--      @reload-status="getGameStatus"-->
+<!--    />-->
   </q-page>
 </template>
 

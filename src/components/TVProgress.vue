@@ -4,24 +4,15 @@
   >
     <div
       v-for="gamer in gamers"
-
     >
       <q-chip
         v-bind="getChipProps(gamer)"
         size="32px"
         :ripple="false"
-
       >
-        <!--        <q-avatar-->
-        <!--          v-if="gamer.avatar"-->
-        <!--          color="primary"-->
-        <!--          rounded-->
-        <!--        >-->
-        <!--          <img-->
-        <!--            alt="Player avatar"-->
-        <!--            :src="'/api/public/todo'"-->
-        <!--          />-->
-        <!--        </q-avatar>-->
+        <GamerAvatar
+          v-bind="gamer"
+        />
         {{ gamer.playerName }}
       </q-chip>
     </div>
@@ -33,11 +24,13 @@
 
 <script>
 import { defineComponent } from "vue";
+import GamerAvatar from "@/components/GamerAvatar.vue";
 
 export default defineComponent({
-  name:    'TVProgress',
-  props:   {
-    gamers: {
+  name:       'TVProgress',
+  components: { GamerAvatar },
+  props:      {
+    gamers:    {
       type: Array,
       default() {
         return [
@@ -50,14 +43,27 @@ export default defineComponent({
         ];
       },
     },
+    gameState: {
+      type: Object,
+      default() {
+        return {
+          isActive:     false,
+          isInProgress: false,
+          isFinished:   false,
+        }
+      }
+    }
   },
-  methods: {
+  methods:    {
     getChipProps(gamer) {
       let iconRight;
       let color;
       let textColor;
 
-      if (gamer.isPoemLineFinishSubmitted) {
+      if (!this.gameState.isInProgress) {
+        // ничего не добавляем
+      }
+      else if (gamer.isPoemLineFinishSubmitted) {
         iconRight = 'done_all';
         color = 'positive';
         textColor = 'black';

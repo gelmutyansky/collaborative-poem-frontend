@@ -15,30 +15,10 @@
         <div
           class="q-px-md"
         >
-          <q-chat-message
-            v-for="message in messages"
-            v-bind="message"
-            size="10"
-            text-color="white"
-            :bgColor="message.sent ? 'blue-10' : 'dark'"
-            :name="isShowAuthors ? message.playerName : ''"
+          <GamerChatMessage
+            :messages="isShowAuthors ? messages : hiddenMessages"
             @click="isShowAuthors = !isShowAuthors"
-          >
-            <!-- todo: avatar -->
-            <template
-              v-if="isShowAuthors"
-              #avatar
-            >
-              <q-avatar
-                color="grey"
-                class="q-message-avatar"
-                :class="message.sent ? 'q-message-avatar--sent' : 'q-message-avatar--received'"
-                text-color="white"
-              >
-                {{ message.playerName[0] }}
-              </q-avatar>
-            </template>
-          </q-chat-message>
+          />
         </div>
       </q-page>
 
@@ -61,17 +41,19 @@
 <script>
 import { defineComponent } from "vue";
 import GamerHeader from "@/components/GamerHeader.vue";
+import GamerChatMessage from "@/components/GamerChatMessage.vue";
 
 export default defineComponent({
   name:       'GamerFinish',
-  components: { GamerHeader },
+  components: { GamerChatMessage, GamerHeader },
 
   data() {
     return {
-      messages:      [],
-      isShowPoem:    false,
-      isShowAuthors: false,
-      playerName:    '',
+      messages:       [],
+      hiddenMessages: [],
+      isShowPoem:     false,
+      isShowAuthors:  false,
+      playerName:     '',
     }
   },
 
@@ -104,17 +86,20 @@ export default defineComponent({
 
     async getDialogMessagesAll() {
       let messages = [];
+      let hidden = [];
 
       try {
         const {
           data: {
                   message: {
                              dialogMessages,
+                             hiddenMessages,
                            }
                 }
         } = await this.$api.get('/poems/lines/dialog/all');
 
         messages = dialogMessages;
+        hidden = hiddenMessages;
       }
       catch (e) {
         console.error(e.message);
@@ -122,6 +107,7 @@ export default defineComponent({
       }
 
       this.messages = messages;
+      this.hiddenMessages = hidden;
     },
   },
 
@@ -138,9 +124,3 @@ export default defineComponent({
 })
 
 </script>
-
-<style>
-.bg-dark-page {
-  background: #121212;
-}
-</style>
