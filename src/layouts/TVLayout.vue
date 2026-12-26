@@ -49,6 +49,14 @@
           @click="finishGame"
         />
 
+        <q-btn
+          v-if="gameState.isFinished"
+          label="Закончить игру"
+          color="black"
+          outline
+          @click="endGame"
+        />
+
         <q-space/>
 
         <q-toolbar-title
@@ -160,6 +168,29 @@ export default defineComponent({
         this.$error('Ошибка при завершении игры');
       }
     },
+
+    async endGame() {
+      try {
+        await this.$api.post('/games/end');
+        this.clearData();
+        await this.getGameStatus();
+      }
+      catch (e) {
+        console.error(e.message);
+        this.$error('Ошибка при окончании игры');
+      }
+    },
+
+    clearData() {
+      this.game = {
+        gameId:           0,
+        gameName:         '',
+        isFinished:       false,
+        poemLinePosition: 0,
+      }
+      this.gamers = [];
+      this.isGameLoaded = false;
+    }
   },
 
   async created() {
