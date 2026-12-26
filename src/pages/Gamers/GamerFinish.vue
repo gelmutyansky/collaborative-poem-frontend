@@ -124,9 +124,3 @@ export default defineComponent({
 })
 
 </script>
-
-<style>
-.bg-dark-page {
-  background: #121212;
-}
-</style>
