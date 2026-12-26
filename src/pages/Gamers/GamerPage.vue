@@ -30,8 +30,7 @@ export default defineComponent({
           this.$router.push({ name: 'GamerFinish' });
         }
         else if (game.poemLinePosition === 0) {
-          // todo: Ожидайте начала игры; Загрузить аватарку?
-          console.log('not started')
+          this.$router.push({ name: 'GamerPrepare' });
         }
         else {
           this.$router.push({ name: 'GamerProgress' });
