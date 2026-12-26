@@ -79,6 +79,11 @@ export default defineConfig((/* ctx */) => {
           changeOrigin: true,
           rewrite:      (path) => path.replace(/^\/api/, ''),
         },
+        '/public': {
+          target:       'http://localhost:3002/',
+          changeOrigin: true,
+          rewrite:      (path) => path.replace(/^\/api\/public/, ''),
+        }
       },
       allowedHosts: [ '.shares.zrok.io' ]
     },
