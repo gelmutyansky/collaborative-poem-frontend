@@ -38,10 +38,6 @@ export default defineComponent({
       type:    String,
       default: ''
     },
-    files:      {
-      type:    Array,
-      default: () => [],
-    },
     isDialog:   {
       type:    Boolean,
       default: false,
