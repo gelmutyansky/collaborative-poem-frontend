@@ -10,18 +10,10 @@
         v-bind="getChipProps(gamer)"
         size="32px"
         :ripple="false"
-
       >
-        <!--        <q-avatar-->
-        <!--          v-if="gamer.avatar"-->
-        <!--          color="primary"-->
-        <!--          rounded-->
-        <!--        >-->
-        <!--          <img-->
-        <!--            alt="Player avatar"-->
-        <!--            :src="'/api/public/todo'"-->
-        <!--          />-->
-        <!--        </q-avatar>-->
+        <GamerAvatar
+          v-bind="gamer"
+        />
         {{ gamer.playerName }}
       </q-chip>
     </div>
@@ -33,9 +25,11 @@
 
 <script>
 import { defineComponent } from "vue";
+import GamerAvatar from "@/components/GamerAvatar.vue";
 
 export default defineComponent({
   name:    'TVProgress',
+  components: { GamerAvatar },
   props:   {
     gamers: {
       type: Array,
