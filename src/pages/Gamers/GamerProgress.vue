@@ -14,28 +14,9 @@
         <div
           class="q-px-md"
         >
-          <q-chat-message
-            v-for="message in messages"
-            v-bind="message"
-            :key="message.id"
-            size="10"
-            text-color="white"
-            :bgColor="message.sent ? 'blue-10' : 'dark'"
-          >
-            <template
-              v-if="message.avatarText"
-              #avatar
-            >
-              <q-avatar
-                color="grey"
-                class="q-message-avatar"
-                :class="message.sent ? 'q-message-avatar--sent' : 'q-message-avatar--received'"
-                text-color="white"
-              >
-                {{ message.avatarText }}
-              </q-avatar>
-            </template>
-          </q-chat-message>
+          <GamerChatMessage
+            :messages="messages"
+          />
 
           <q-chat-message
             v-if="chatHint"
@@ -101,10 +82,11 @@
 <script>
 import { defineComponent } from "vue";
 import GamerHeader from "@/components/GamerHeader.vue";
+import GamerChatMessage from "@/components/GamerChatMessage.vue";
 
 export default defineComponent({
-  name: 'GamerProgress',
-  components: { GamerHeader },
+  name:       'GamerProgress',
+  components: { GamerChatMessage, GamerHeader },
 
   data() {
     return {
