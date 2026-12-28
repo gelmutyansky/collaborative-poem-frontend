@@ -74,6 +74,12 @@ export default defineConfig((/* ctx */) => {
       // https: true,
       open:  true, // opens browser window automatically
       proxy: {
+        '/api/games/ws': {
+          target:       'ws://localhost:3002',
+          ws:           true,
+          changeOrigin: true,
+          rewrite:      (path) => path.replace(/^\/api/, ''),
+        },
         '/api': {
           target:       'http://localhost:3002',
           changeOrigin: true,
@@ -83,7 +89,7 @@ export default defineConfig((/* ctx */) => {
           target:       'http://localhost:3002/',
           changeOrigin: true,
           rewrite:      (path) => path.replace(/^\/api\/public/, ''),
-        }
+        },
       },
       allowedHosts: [ '.shares.zrok.io' ]
     },
