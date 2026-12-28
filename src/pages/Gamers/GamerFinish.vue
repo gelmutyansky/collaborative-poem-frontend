@@ -28,7 +28,7 @@
       >
         <q-btn
           label="Показать стихотворение"
-          size="lg"
+          size="md"
           icon="mdi-eye"
           color="positive"
           @click="isShowPoem = true"
