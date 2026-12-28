@@ -81,6 +81,7 @@
 
 <script>
 import { defineComponent } from "vue";
+import { useWebSocket } from "quasar";
 import GamerHeader from "@/components/GamerHeader.vue";
 import GamerChatMessage from "@/components/GamerChatMessage.vue";
 
@@ -107,7 +108,7 @@ export default defineComponent({
   },
 
   methods: {
-    async getGameStatus(refreshDialogMessages = false) {
+    async getGameStatus() {
       try {
         const {
           data: {
@@ -127,16 +128,8 @@ export default defineComponent({
           return;
         }
 
-        const previousPoemLinePosition = this.poemLinePosition;
         this.poemLinePosition = game.poemLinePosition;
         this.gamer = gamers[0];
-
-        if (
-          refreshDialogMessages
-          || previousPoemLinePosition !== game.poemLinePosition
-        ) {
-          await this.getDialogMessages();
-        }
       }
       catch (e) {
         console.error(e.message);
@@ -155,10 +148,6 @@ export default defineComponent({
         } = await this.$api.get('/poems/lines/dialog');
 
         this.messages = dialogMessages;
-
-        if (this.isFinishSent) {
-          await this.pingGameStatus();
-        }
       }
       catch (e) {
         console.error(e.message);
@@ -181,7 +170,8 @@ export default defineComponent({
           poemLine: this.poemLineStart,
         })
 
-        await this.getGameStatus(true);
+        this.gamer.isPoemLineStartSubmitted = true;
+        await this.getDialogMessages();
 
         this.poemLineStart = '';
       }
@@ -205,8 +195,8 @@ export default defineComponent({
           poemLine: this.poemLineFinish,
         })
 
-
-        await this.getGameStatus(true);
+        this.gamer.isPoemLineFinishSubmitted = true;
+        await this.getDialogMessages();
 
         this.poemLineFinish = '';
       }
@@ -227,13 +217,15 @@ export default defineComponent({
         if (this.isFinishSent) {
           await this.$api.post('/poems/lines/finish/unsubmit');
           this.poemLineFinish = removedMessage[1];
+          this.gamer.isPoemLineFinishSubmitted = false;
         }
         else {
           await this.$api.post('/poems/lines/start/unsubmit');
           this.poemLineStart = removedMessage[0];
+          this.gamer.isPoemLineStartSubmitted = false;
         }
 
-        await this.getGameStatus(true);
+        await this.getDialogMessages();
       }
       catch (e) {
         console.error(e.message);
@@ -241,22 +233,47 @@ export default defineComponent({
       }
     },
 
-    async pingGameStatus() {
-      if (!this.isFinishSent) {
-        return;
-      }
+    async wsConnect() {
+      useWebSocket(
+        '/api/games/ws',
+        {
+          onMessage: async (data) => {
+            try {
+              const jsonData = JSON.parse(data);
+              const { message, playerId } = jsonData;
 
-      try {
-        await this.getGameStatus();
+              let toReloadGameStatus = false;
 
-        if (this.isFinishSent) {
-          setTimeout(this.pingGameStatus, 1000)
+              if (playerId) {
+                if (+this.gamer.playerId === +playerId) {
+                  // Наш ивент
+                  if (message.startsWith('poem line')) {
+                    // Пропускаем события, так как уже обновили данные
+                  }
+                  else {
+                    toReloadGameStatus = true;
+                  }
+                }
+                else {
+                  // Чужой ивент, перезагружать статус не надо
+                }
+              }
+              else {
+                // Глобальный ивент
+                toReloadGameStatus = true;
+              }
+
+              if (toReloadGameStatus) {
+                await this.getGameStatus();
+                await this.getDialogMessages();
+              }
+            }
+            catch (e) {
+              console.error(e.message);
+            }
+          },
         }
-      }
-      catch (e) {
-        console.error(e.message);
-        this.$error('Ошибка при пинге статуса игры');
-      }
+      )
     },
   },
 
@@ -295,7 +312,9 @@ export default defineComponent({
   },
 
   async created() {
-    await this.getGameStatus(true);
+    await this.getGameStatus();
+    await this.getDialogMessages();
+    await this.wsConnect();
   },
 
   unmounted() {
