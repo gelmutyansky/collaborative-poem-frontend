@@ -71,6 +71,7 @@
 
 <script>
 import { defineComponent } from 'vue'
+import { useWebSocket } from "quasar";
 
 export default defineComponent({
   name: 'TVLayout',
@@ -127,7 +128,6 @@ export default defineComponent({
     async continuePoem() {
       try {
         await this.$api.post('/poems/continue');
-        await this.pingGameStatus();
       }
       catch (e) {
         const { data } = e.response;
@@ -144,18 +144,34 @@ export default defineComponent({
       }
     },
 
-    async pingGameStatus() {
-      try {
-        const success = await this.getGameStatus();
+    async wsConnect() {
+      useWebSocket(
+        '/api/games/ws',
+        {
+          onMessage: async (data) => {
+            try {
+              const jsonData = JSON.parse(data);
+              const { message } = jsonData;
 
-        if (success && this.gameState.isInProgress) {
-          setTimeout(this.pingGameStatus, 1000)
+              let toReloadGameStatus = false;
+
+              if (message.startsWith('game ')) {
+                // Уже перезагружено
+              }
+              else {
+                toReloadGameStatus = true;
+              }
+
+              if (toReloadGameStatus) {
+                await this.getGameStatus();
+              }
+            }
+            catch (e) {
+              console.error(e.message);
+            }
+          },
         }
-      }
-      catch (e) {
-        console.error(e.message);
-        this.$error('Ошибка при пинге статуса игры');
-      }
+      )
     },
 
     async finishGame() {
@@ -194,7 +210,8 @@ export default defineComponent({
   },
 
   async created() {
-    await this.pingGameStatus();
+    await this.getGameStatus();
+    await this.wsConnect();
   },
 
   computed: {
@@ -220,6 +237,10 @@ export default defineComponent({
         isFinished,
       }
     }
+  },
+
+  unmounted() {
+    this.clearData();
   },
 })
 </script>

@@ -12,7 +12,6 @@
       v-else
       :gamers="gamers"
       :game-state="gameState"
-      @reload-status="getGameStatus"
     />
   </q-page>
 </template>
