@@ -8,7 +8,7 @@
     >
       <q-select
         v-model="selectedGamerId"
-        label="Выберите себя"
+        label="Выберите себя:"
         label-color="white"
         :options="gamers"
         option-value="gamerId"
@@ -17,7 +17,25 @@
         filled
         emit-value
         map-options
-      />
+      >
+        <template
+          #option="scope"
+        >
+          <q-item
+            v-bind="scope.itemProps"
+          >
+            <q-item-section avatar>
+              <GamerAvatar
+                :player-name="scope.opt.playerName"
+                :avatar-url="scope.opt.avatarUrl"
+              />
+            </q-item-section>
+            <q-item-section>
+              <q-item-label>{{ scope.opt.playerName }}</q-item-label>
+            </q-item-section>
+          </q-item>
+        </template>
+      </q-select>
 
       <q-btn
         label="Подключиться"
@@ -30,9 +48,11 @@
 
 <script>
 import { defineComponent } from 'vue';
+import GamerAvatar from "@/components/GamerAvatar.vue";
 
 export default defineComponent({
-  name: 'GamerChoose',
+  name:       'GamerChoose',
+  components: { GamerAvatar },
 
   data() {
     return {
