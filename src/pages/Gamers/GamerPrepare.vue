@@ -43,8 +43,6 @@ export default defineComponent({
 
   methods: {
     async getGameStatus() {
-      let success = false;
-
       try {
         const response = await this.$api.get('/games/status');
 
@@ -67,13 +65,10 @@ export default defineComponent({
         }
 
         this.gamer = gamers[0];
-        success = true;
       }
       catch (e) {
         this.$emit('reroute');
       }
-
-      return success;
     },
 
     async wsConnect() {

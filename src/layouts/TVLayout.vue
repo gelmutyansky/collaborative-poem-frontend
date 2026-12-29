@@ -90,8 +90,6 @@ export default defineComponent({
 
   methods: {
     async getGameStatus() {
-      let success = false;
-
       try {
         const {
           data: {
@@ -106,23 +104,18 @@ export default defineComponent({
         this.gamers = gamers;
 
         this.isGameLoaded = true;
-
-        success = true;
       }
       catch (e) {
         const { data } = e.response;
 
         if (data.message === 'game not active') {
           this.isGameLoaded = true;
-          success = true;
         }
         else {
           console.error(e.message);
           this.$error('Ошибка при получении статуса игры');
         }
       }
-
-      return success;
     },
 
     async continuePoem() {
