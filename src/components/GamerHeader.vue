@@ -1,11 +1,17 @@
 <template>
   <q-header>
     <q-toolbar>
+      <GamerAvatar
+        :player-name="playerName"
+        :avatar-url="avatarUrl"
+      />
+
       <q-toolbar-title>
-        <!-- todo: аватарка? -->
         {{ playerName }}
       </q-toolbar-title>
+
       <q-space/>
+
       <q-btn
         icon="logout"
         flat
@@ -18,13 +24,19 @@
 
 <script>
 import { defineComponent } from "vue";
+import GamerAvatar from "@/components/GamerAvatar.vue";
 
 export default defineComponent({
   name: 'GamerHeader',
+  components: { GamerAvatar },
 
   props: {
     playerName: {
       type:    String,
+      default: ''
+    },
+    avatarUrl: {
+      type: String,
       default: ''
     }
   },

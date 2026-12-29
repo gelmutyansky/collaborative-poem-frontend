@@ -3,7 +3,7 @@
     view="hHh lpR fFf"
   >
     <GamerHeader
-      :player-name="gamer.playerName"
+      v-bind="gamer"
       @disconnected="getGameStatus"
     />
 
@@ -102,6 +102,7 @@ export default defineComponent({
         playerName:                '',
         isPoemLineStartSubmitted:  false,
         isPoemLineFinishSubmitted: false,
+        avatarUrl:                 null,
       },
       poemLinePosition: 0,
     }
@@ -328,6 +329,7 @@ export default defineComponent({
       playerName:                '',
       isPoemLineStartSubmitted:  false,
       isPoemLineFinishSubmitted: false,
+      avatarUrl:                 null,
     }
     this.poemLinePosition = 0;
   }

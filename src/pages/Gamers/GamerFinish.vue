@@ -3,7 +3,7 @@
     view="hHh lpR fFf"
   >
     <GamerHeader
-      :player-name="playerName"
+      v-bind="gamer"
       @disconnected="getGameStatus"
     />
 
@@ -54,7 +54,10 @@ export default defineComponent({
       hiddenMessages: [],
       isShowPoem:     false,
       isShowAuthors:  false,
-      playerName:     '',
+      gamer:          {
+        playerName: '',
+        avatarUrl:  null,
+      },
     }
   },
 
@@ -77,7 +80,7 @@ export default defineComponent({
           return;
         }
 
-        this.playerName = gamers[0].playerName;
+        this.gamer = gamers[0];
 
         await this.getDialogMessagesAll();
       }
@@ -132,7 +135,10 @@ export default defineComponent({
     this.messages = [];
     this.isShowPoem = false;
     this.isShowAuthors = false;
-    this.playerName = '';
+    this.gamer = {
+      playerName: '',
+      avatarUrl:  null,
+    };
   }
 })
 

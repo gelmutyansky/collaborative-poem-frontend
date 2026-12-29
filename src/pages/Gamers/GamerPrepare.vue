@@ -3,7 +3,7 @@
     view="hHh lpR fFf"
   >
     <GamerHeader
-      :player-name="gamer.playerName"
+      v-bind="gamer"
       @disconnected="getGameStatus"
     />
 

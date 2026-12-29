@@ -30,7 +30,7 @@ export default defineComponent({
       type:    String,
       default: ''
     },
-    avatarText:  {
+    avatarText: {
       type:    String,
       default: ''
     },
@@ -42,7 +42,7 @@ export default defineComponent({
       type:    Boolean,
       default: false,
     },
-    sent:     {
+    sent:       {
       type:    Boolean,
       default: false,
     }
