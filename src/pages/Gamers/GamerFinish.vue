@@ -3,7 +3,7 @@
     view="hHh lpR fFf"
   >
     <GamerHeader
-      :player-name="playerName"
+      v-bind="gamer"
       @disconnected="getGameStatus"
     />
 
@@ -28,7 +28,7 @@
       >
         <q-btn
           label="Показать стихотворение"
-          size="lg"
+          size="md"
           icon="mdi-eye"
           color="positive"
           @click="isShowPoem = true"
@@ -42,6 +42,7 @@
 import { defineComponent } from "vue";
 import GamerHeader from "@/components/GamerHeader.vue";
 import GamerChatMessage from "@/components/GamerChatMessage.vue";
+import { useWebSocket } from "quasar";
 
 export default defineComponent({
   name:       'GamerFinish',
@@ -53,13 +54,18 @@ export default defineComponent({
       hiddenMessages: [],
       isShowPoem:     false,
       isShowAuthors:  false,
-      playerName:     '',
+      gamer:          {
+        playerName: '',
+        avatarUrl:  null,
+      },
     }
   },
 
   methods: {
     async getGameStatus() {
       try {
+        const response = await this.$api.get('/games/status');
+
         const {
           data: {
                   message: {
@@ -67,20 +73,19 @@ export default defineComponent({
                              gamers,
                            }
                 }
-        } = await this.$api.get('/games/status');
+        } = response
 
         if (gamers.length !== 1 || !game.isFinished) {
-          this.$router.push({ name: 'GamerPage' });
+          this.$emit('reroute', response);
           return;
         }
 
-        this.playerName = gamers[0].playerName;
+        this.gamer = gamers[0];
 
         await this.getDialogMessagesAll();
       }
       catch (e) {
-        console.error(e.message);
-        this.$error('Ошибка при получении статуса игры');
+        this.$emit('reroute');
       }
     },
 
@@ -109,7 +114,18 @@ export default defineComponent({
       this.messages = messages;
       this.hiddenMessages = hidden;
     },
+
+    async wsConnect() {
+      useWebSocket(
+        '/api/games/ws',
+        {
+          onMessage: () => this.getGameStatus(),
+        }
+      )
+    }
   },
+
+  emits: [ 'reroute' ],
 
   async created() {
     await this.getGameStatus();
@@ -119,7 +135,10 @@ export default defineComponent({
     this.messages = [];
     this.isShowPoem = false;
     this.isShowAuthors = false;
-    this.playerName = '';
+    this.gamer = {
+      playerName: '',
+      avatarUrl:  null,
+    };
   }
 })
 

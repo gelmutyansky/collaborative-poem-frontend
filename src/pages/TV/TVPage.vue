@@ -8,35 +8,22 @@
       @reload-status="getGameStatus"
     />
 
-<!--    <TVFinished-->
-<!--      v-else-if="gameState.isFinished"-->
-<!--      @reload-status="getGameStatus"-->
-<!--    />-->
-
     <TVProgress
       v-else
       :gamers="gamers"
       :game-state="gameState"
-      @reload-status="getGameStatus"
     />
-
-<!--    <TVStart-->
-<!--      v-else-if="!gameState.isInProgress"-->
-<!--      @reload-status="getGameStatus"-->
-<!--    />-->
   </q-page>
 </template>
 
 <script>
 import { defineComponent } from 'vue';
 import TVInactive from "@/components/TVInactive.vue";
-import TVStart from "@/components/TVStart.vue";
 import TVProgress from "@/components/TVProgress.vue";
-import TVFinished from "@/components/TVFinished.vue";
 
 export default defineComponent({
   name:       'TVPage',
-  components: { TVFinished, TVProgress, TVStart, TVInactive },
+  components: { TVProgress, TVInactive },
   props:      {
     game:         {
       type: Object,

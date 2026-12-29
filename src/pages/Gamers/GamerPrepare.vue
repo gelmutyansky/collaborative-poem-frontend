@@ -3,7 +3,7 @@
     view="hHh lpR fFf"
   >
     <GamerHeader
-      :player-name="gamer.playerName"
+      v-bind="gamer"
       @disconnected="getGameStatus"
     />
 
@@ -22,28 +22,30 @@
 
 <script>
 import { defineComponent } from "vue";
+import { useWebSocket } from "quasar";
 import GamerHeader from "@/components/GamerHeader.vue";
 import GamerAvatarUploader from "@/components/GamerAvatarUploader.vue";
 
 export default defineComponent({
   name: 'GamerPrepare',
 
-  components: { GamerAvatarUploader,  GamerHeader },
+  components: { GamerAvatarUploader, GamerHeader },
 
   data() {
     return {
       gamer: {
         playerName: '',
-        // todo: avatar
-      }
+        playerId:   0,
+        avatarUrl:  null,
+      },
     }
   },
 
   methods: {
     async getGameStatus() {
-      let success = false;
-
       try {
+        const response = await this.$api.get('/games/status');
+
         const {
           data: {
                   message: {
@@ -51,53 +53,76 @@ export default defineComponent({
                              gamers,
                            }
                 }
-        } = await this.$api.get('/games/status');
+        } = response;
 
         if (
           game.poemLinePosition !== 0
           || gamers.length !== 1
           || game.isFinished
         ) {
-          this.$router.push({ name: 'GamerPage' });
+          this.$emit('reroute', response);
           return;
         }
 
         this.gamer = gamers[0];
-        success = true;
       }
       catch (e) {
-        const { data } = e.response;
-
-        if (data.message === 'game not active') {
-          this.$router.push({ name: 'GamerPage' });
-        }
-        else {
-          console.error(e.message);
-          this.$error('Ошибка при получении статуса игры');
-        }
+        this.$emit('reroute');
       }
-
-      return success;
     },
 
-    async pingGameStatus() {
-      try {
-        const success = await this.getGameStatus();
+    async wsConnect() {
+      useWebSocket(
+        '/api/games/ws',
+        {
+          onMessage: async (data) => {
+            try {
+              const jsonData = JSON.parse(data);
+              const { playerId } = jsonData;
 
-        if (success) {
-          setTimeout(this.pingGameStatus, 1000)
+              let toReloadGameStatus = false;
+
+              if (playerId) {
+                if (+this.gamer.playerId === +playerId) {
+                  // Наш ивент
+                  toReloadGameStatus = true;
+                }
+                else {
+                  // Чужой ивент, перезагружать статус не надо
+                }
+              }
+              else {
+                // Глобальный ивент
+                toReloadGameStatus = true;
+              }
+
+              if (toReloadGameStatus) {
+                await this.getGameStatus();
+              }
+            }
+            catch (e) {
+              console.error(e.message);
+            }
+          },
         }
-      }
-      catch (e) {
-        console.error(e.message);
-        this.$error('Ошибка при пинге статуса игры');
-      }
-    }
+      )
+    },
   },
+
+  emits: [ 'reroute' ],
 
   async created() {
-    await this.pingGameStatus();
+    await this.getGameStatus();
+    await this.wsConnect();
   },
+
+  unmounted() {
+    this.gamer = {
+      playerName: '',
+      playerId:   0,
+      avatarUrl:  null,
+    };
+  }
 })
 
 </script>
