@@ -46,6 +46,8 @@ export default defineComponent({
       let success = false;
 
       try {
+        const response = await this.$api.get('/games/status');
+
         const {
           data: {
                   message: {
@@ -53,14 +55,14 @@ export default defineComponent({
                              gamers,
                            }
                 }
-        } = await this.$api.get('/games/status');
+        } = response;
 
         if (
           game.poemLinePosition !== 0
           || gamers.length !== 1
           || game.isFinished
         ) {
-          this.$router.push({ name: 'GamerPage' });
+          this.$emit('reroute', response);
           return;
         }
 
@@ -68,15 +70,7 @@ export default defineComponent({
         success = true;
       }
       catch (e) {
-        const { data } = e.response;
-
-        if (data.message === 'game not active') {
-          this.$router.push({ name: 'GamerPage' });
-        }
-        else {
-          console.error(e.message);
-          this.$error('Ошибка при получении статуса игры');
-        }
+        this.$emit('reroute');
       }
 
       return success;
@@ -119,6 +113,8 @@ export default defineComponent({
       )
     },
   },
+
+  emits: [ 'reroute' ],
 
   async created() {
     await this.getGameStatus();

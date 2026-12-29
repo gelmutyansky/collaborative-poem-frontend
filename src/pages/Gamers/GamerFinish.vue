@@ -60,6 +60,8 @@ export default defineComponent({
   methods: {
     async getGameStatus() {
       try {
+        const response = await this.$api.get('/games/status');
+
         const {
           data: {
                   message: {
@@ -67,10 +69,10 @@ export default defineComponent({
                              gamers,
                            }
                 }
-        } = await this.$api.get('/games/status');
+        } = response
 
         if (gamers.length !== 1 || !game.isFinished) {
-          this.$router.push({ name: 'GamerPage' });
+          this.$emit('reroute', response);
           return;
         }
 
@@ -79,8 +81,7 @@ export default defineComponent({
         await this.getDialogMessagesAll();
       }
       catch (e) {
-        console.error(e.message);
-        this.$error('Ошибка при получении статуса игры');
+        this.$emit('reroute');
       }
     },
 
@@ -110,6 +111,8 @@ export default defineComponent({
       this.hiddenMessages = hidden;
     },
   },
+
+  emits: [ 'reroute' ],
 
   async created() {
     await this.getGameStatus();

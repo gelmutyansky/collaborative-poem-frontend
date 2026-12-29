@@ -32,6 +32,11 @@ const routes = [
         path:      'prepare',
         name:      'GamerPrepare',
         component: () => import('@/pages/Gamers/GamerPrepare.vue')
+      },
+      {
+        path:      'inactive',
+        name:      'GamerInactive',
+        component: () => import('@/pages/Gamers/GamerInactive.vue'),
       }
     ],
   },

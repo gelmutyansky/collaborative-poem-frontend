@@ -33,34 +33,37 @@ import { defineComponent } from 'vue';
 
 export default defineComponent({
   name: 'GamerChoose',
+
   data() {
     return {
       selectedGamerId: null,
       gamers:          [],
     }
   },
+
   methods: {
     async getGameStatus() {
       try {
+        const response = await this.$api.get('/games/status')
+
         const {
           data: {
                   message: {
                              gamers,
                            }
                 }
-        } = await this.$api.get('/games/status');
+        } = response;
 
         if (gamers.length <= 1) {
           // Мы не должны быть на этой странице, возвращаем обратно
-          this.$router.push({ name: 'GamerPage' });
+          this.$emit('reroute', response)
           return;
         }
 
         this.gamers = gamers;
       }
       catch (e) {
-        console.error(e.message);
-        this.$error('Ошибка при получении статуса игры');
+        this.$emit('reroute');
       }
     },
 
@@ -75,7 +78,7 @@ export default defineComponent({
           gamerId: this.selectedGamerId,
         });
 
-        this.$router.push({ name: 'GamerPage' });
+        this.$emit('reroute');
       }
       catch (e) {
         console.error(e.message);
@@ -83,6 +86,8 @@ export default defineComponent({
       }
     }
   },
+
+  emits: [ 'reroute' ],
 
   async created() {
     await this.getGameStatus();
