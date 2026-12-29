@@ -42,6 +42,7 @@
 import { defineComponent } from "vue";
 import GamerHeader from "@/components/GamerHeader.vue";
 import GamerChatMessage from "@/components/GamerChatMessage.vue";
+import { useWebSocket } from "quasar";
 
 export default defineComponent({
   name:       'GamerFinish',
@@ -110,6 +111,15 @@ export default defineComponent({
       this.messages = messages;
       this.hiddenMessages = hidden;
     },
+
+    async wsConnect() {
+      useWebSocket(
+        '/api/games/ws',
+        {
+          onMessage: () => this.getGameStatus(),
+        }
+      )
+    }
   },
 
   emits: [ 'reroute' ],
