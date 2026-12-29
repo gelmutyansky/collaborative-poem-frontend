@@ -29,12 +29,8 @@ export default defineComponent({
                 }
         } = response;
 
-        if (gamers.length > 1) {
+        if (gamers.length !== 1) {
           this.$router.push({ name: 'GamerChoose' });
-        }
-        else if (gamers.length === 0) {
-          console.log('no gamer')
-          //  todo: Возможность выйти по большой кнопке
         }
         else if (game.isFinished) {
           this.$router.push({ name: 'GamerFinish' });

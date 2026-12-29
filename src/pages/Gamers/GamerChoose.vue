@@ -54,7 +54,13 @@ export default defineComponent({
                 }
         } = response;
 
-        if (gamers.length <= 1) {
+        if (gamers.length === 0) {
+          await this.$api.post('/gamers/disconnect');
+          await this.getGameStatus();
+          return;
+        }
+
+        if (gamers.length === 1) {
           // Мы не должны быть на этой странице, возвращаем обратно
           this.$emit('reroute', response)
           return;
