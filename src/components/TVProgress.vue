@@ -8,7 +8,7 @@
       <q-chip
         v-bind="getChipProps(gamer)"
         size="32px"
-        :ripple="false"
+        @click="clickChip(gamer)"
       >
         <GamerAvatar
           v-bind="gamer"
@@ -17,15 +17,20 @@
       </q-chip>
     </div>
   </div>
+
+  <TVDialogMessages
+    ref="dialogMessages"
+  />
 </template>
 
 <script>
 import { defineComponent } from "vue";
 import GamerAvatar from "@/components/GamerAvatar.vue";
+import TVDialogMessages from "@/components/TVDialogMessages.vue";
 
 export default defineComponent({
   name:       'TVProgress',
-  components: { GamerAvatar },
+  components: { TVDialogMessages, GamerAvatar },
   props:      {
     gamers:    {
       type: Array,
@@ -56,27 +61,39 @@ export default defineComponent({
       let iconRight;
       let color;
       let textColor;
+      let ripple;
 
-      if (!this.gameState.isInProgress) {
-        // ничего не добавляем
+      if (this.gameState.isInProgress) {
+        ripple = false;
+
+        if (gamer.isPoemLineFinishSubmitted) {
+          iconRight = 'done_all';
+          color = 'positive';
+          textColor = 'black';
+        }
+        else if (gamer.isPoemLineStartSubmitted) {
+          iconRight = 'check';
+          color = 'primary';
+        }
+        else {
+          iconRight = 'pending';
+        }
       }
-      else if (gamer.isPoemLineFinishSubmitted) {
-        iconRight = 'done_all';
-        color = 'positive';
-        textColor = 'black';
-      }
-      else if (gamer.isPoemLineStartSubmitted) {
-        iconRight = 'check';
-        color = 'primary';
-      }
-      else {
-        iconRight = 'pending';
+      else if (this.gameState.isFinished) {
+        ripple = true;
       }
 
       return {
         iconRight,
         color,
         textColor,
+        ripple,
+      }
+    },
+
+    clickChip(gamer) {
+      if (this.gameState.isFinished) {
+        this.$refs.dialogMessages.openDialog(gamer)
       }
     }
   }
