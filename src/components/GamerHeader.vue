@@ -13,10 +13,19 @@
       <q-space/>
 
       <q-btn
+        v-if="showDisconnect"
         icon="logout"
         flat
         dense
         @click="disconnect"
+      />
+
+      <q-btn
+        v-if="showClose"
+        icon="close"
+        flat
+        dense
+        @click="this.$emit('close')"
       />
     </q-toolbar>
   </q-header>
@@ -27,17 +36,25 @@ import { defineComponent } from "vue";
 import GamerAvatar from "@/components/GamerAvatar.vue";
 
 export default defineComponent({
-  name: 'GamerHeader',
+  name:       'GamerHeader',
   components: { GamerAvatar },
 
   props: {
-    playerName: {
+    playerName:     {
       type:    String,
       default: ''
     },
-    avatarUrl: {
-      type: String,
+    avatarUrl:      {
+      type:    String,
       default: ''
+    },
+    showDisconnect: {
+      type:    Boolean,
+      default: false,
+    },
+    showClose:      {
+      type:    Boolean,
+      default: false,
     }
   },
 
@@ -54,7 +71,7 @@ export default defineComponent({
     }
   },
 
-  emits: [ 'disconnected' ],
+  emits: [ 'disconnected', 'close' ],
 })
 
 </script>
