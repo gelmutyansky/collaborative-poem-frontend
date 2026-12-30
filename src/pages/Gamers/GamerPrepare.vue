@@ -4,6 +4,7 @@
   >
     <GamerHeader
       v-bind="gamer"
+      show-disconnect
       @disconnected="getGameStatus"
     />
 
