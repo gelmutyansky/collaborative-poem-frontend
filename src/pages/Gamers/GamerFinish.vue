@@ -130,6 +130,7 @@ export default defineComponent({
 
   async created() {
     await this.getGameStatus();
+    await this.wsConnect();
   },
 
   unmounted() {
