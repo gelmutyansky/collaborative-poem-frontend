@@ -53,7 +53,29 @@
         option-label="gameName"
         style="width: 500px;"
         filled
-      />
+      >
+        <template
+          #option="scope"
+        >
+          <q-item
+            v-bind="scope.itemProps"
+          >
+            <q-item-section>
+              <q-item-label>{{ scope.opt.gameName }}</q-item-label>
+              <q-item-label caption>{{
+                  new Date(scope.opt.createDate).toLocaleString("ru-RU", {
+                    year:   'numeric',
+                    month:  'long',
+                    day:    '2-digit',
+                    hour:   '2-digit',
+                    minute: '2-digit',
+                  })
+                }}
+              </q-item-label>
+            </q-item-section>
+          </q-item>
+        </template>
+      </q-select>
 
       <q-btn
         label="Открыть игру"
