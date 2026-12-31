@@ -1,6 +1,6 @@
 <template>
   <div
-    class="flex row full-width content-center justify-around"
+    class="flex column full-width content-center justify-evenly"
   >
     <q-form
       class="q-gutter-md"
@@ -37,6 +37,31 @@
         type="submit"
       />
     </q-form>
+
+    <q-form
+      v-if="games.length > 0"
+      class="q-gutter-md"
+      style="max-width: 500px;"
+      @submit="restartGame"
+    >
+      <q-select
+        v-model="selectedGame"
+        label="Архивные игры"
+        label-color="white"
+        :options="games"
+        option-value="gameId"
+        option-label="gameName"
+        style="width: 500px;"
+        filled
+      />
+
+      <q-btn
+        label="Открыть игру"
+        color="primary"
+        size="xl"
+        type="submit"
+      />
+    </q-form>
   </div>
 </template>
 
@@ -59,7 +84,15 @@ export default defineComponent({
         //   playerId: 0,
         //   playerName: ''
         // },
-      ]
+      ],
+      games:           [
+        // {
+        //   gameId: 0,
+        //   gameName: '',
+        //   createDate: ''
+        // }
+      ],
+      selectedGame:    null,
     }
   },
   methods: {
@@ -137,18 +170,53 @@ export default defineComponent({
         this.$error('Ошибка при запуске игры')
       }
     },
+
+    async getInactiveGames() {
+      try {
+        const {
+          data: {
+                  message: {
+                             games,
+                           }
+                }
+        } = await this.$api.get('/games/inactive');
+
+        this.games = games;
+      }
+      catch (e) {
+        console.error(e.message);
+        this.$error('Ошибка при получении архива игр')
+      }
+    },
+
+    async restartGame() {
+      try {
+        await this.$api.post('/games/restart', {
+          gameId: this.selectedGame.gameId,
+        })
+
+        this.$emit('reload-status')
+      }
+      catch (e) {
+        console.error(e.message);
+        this.$error('Ошибка при запуске архивной игры')
+      }
+    }
   },
 
   emits: [ 'reload-status' ],
 
   mounted() {
     this.getPlayersList();
+    this.getInactiveGames();
   },
 
   unmounted() {
     this.gameName = '';
     this.selectedPlayers = [];
     this.players = [];
+    this.games = [];
+    this.selectedGame = null;
   }
 })
 </script>
