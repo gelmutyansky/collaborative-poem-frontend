@@ -8,6 +8,14 @@
         <q-toolbar-title>
           {{ game.gameName }}
         </q-toolbar-title>
+
+        <q-space/>
+
+        <q-btn
+          label="Закончить игру"
+          outline
+          @click="endGame"
+        />
       </q-toolbar>
     </q-header>
 
@@ -43,18 +51,10 @@
 
         <q-btn
           v-if="gameState.isInProgress && game.poemLinePosition === gamers.length"
-          label="Завершить игру"
+          label="Перейти к чтению"
           color="black"
           outline
           @click="finishGame"
-        />
-
-        <q-btn
-          v-if="gameState.isFinished"
-          label="Закончить игру"
-          color="black"
-          outline
-          @click="endGame"
         />
 
         <q-space/>
