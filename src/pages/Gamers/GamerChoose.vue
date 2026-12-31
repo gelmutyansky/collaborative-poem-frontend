@@ -48,6 +48,7 @@
 
 <script>
 import { defineComponent } from 'vue';
+import { useWebSocket } from "quasar";
 import GamerAvatar from "@/components/GamerAvatar.vue";
 
 export default defineComponent({
@@ -110,13 +111,43 @@ export default defineComponent({
         console.error(e.message);
         this.$error('Ошибка при подключении');
       }
-    }
+    },
+
+    async wsConnect() {
+      useWebSocket(
+        '/api/games/ws',
+        {
+          onMessage: async (data) => {
+            try {
+              const jsonData = JSON.parse(data);
+              const { message } = jsonData;
+
+              let toReloadGameStatus = false;
+
+              const gameChangedMessages = [ 'game started', 'game ended', 'game restarted' ]
+
+              if (gameChangedMessages.includes(message)) {
+                toReloadGameStatus = true;
+              }
+
+              if (toReloadGameStatus) {
+                await this.getGameStatus();
+              }
+            }
+            catch (e) {
+              console.error(e.message);
+            }
+          },
+        }
+      )
+    },
   },
 
   emits: [ 'reroute' ],
 
   async created() {
     await this.getGameStatus();
+    await this.wsConnect();
   },
 
   unmounted() {
