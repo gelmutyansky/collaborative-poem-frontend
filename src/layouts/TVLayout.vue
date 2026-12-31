@@ -45,6 +45,7 @@
           v-if="gameState.isInProgress && game.poemLinePosition !== gamers.length"
           label="Следующий этап"
           color="black"
+          :disable="!isPoemLineFinishSubmittedAll"
           outline
           @click="continuePoem"
         />
@@ -56,6 +57,13 @@
           outline
           @click="finishGame"
         />
+
+        <span
+          v-if="secondsAutoContinue"
+          class="q-pl-md"
+        >
+          Автоматический переход через {{ secondsAutoContinue }} сек.
+        </span>
 
         <q-space/>
 
@@ -77,14 +85,15 @@ export default defineComponent({
   name: 'TVLayout',
   data() {
     return {
-      game:         {
+      game:                {
         gameId:           0,
         gameName:         '',
         isFinished:       false,
         poemLinePosition: 0,
       },
-      gamers:       [],
-      isGameLoaded: false,
+      gamers:              [],
+      isGameLoaded:        false,
+      secondsAutoContinue: null,
     }
   },
 
@@ -104,6 +113,10 @@ export default defineComponent({
         this.gamers = gamers;
 
         this.isGameLoaded = true;
+
+        if (this.isPoemLineFinishSubmittedAll) {
+          this.automaticContinuePoem();
+        }
       }
       catch (e) {
         const { data } = e.response;
@@ -190,6 +203,39 @@ export default defineComponent({
       }
     },
 
+    automaticContinuePoem() {
+      if (this.isPoemLineFinishSubmittedAll) {
+        let countDownDate = new Date();
+        countDownDate.setSeconds(countDownDate.getSeconds() + 15);
+        countDownDate = countDownDate.getTime();
+
+        const countdown = setInterval(async () => {
+          if (this.isPoemLineFinishSubmittedAll) {
+            const now = new Date().getTime();
+            const distance = countDownDate - now;
+
+            this.secondsAutoContinue = Math.round((distance % (1000 * 60)) / 1000);
+
+            if (distance < 0) {
+              clearInterval(countdown);
+              this.secondsAutoContinue = null;
+
+              if (this.gamers.length === this.game.poemLinePosition) {
+                await this.finishGame();
+              }
+              else {
+                await this.continuePoem();
+              }
+            }
+          }
+          else {
+            clearInterval(countdown);
+            this.secondsAutoContinue = null;
+          }
+        }, 1000)
+      }
+    },
+
     clearData() {
       this.game = {
         gameId:           0,
@@ -229,6 +275,20 @@ export default defineComponent({
         isInProgress,
         isFinished,
       }
+    },
+
+    isPoemLineFinishSubmittedAll() {
+      let value = false;
+
+      if (
+        this.gameState.isInProgress
+        && this.gamers.length > 0
+        && this.gamers[0].isPoemLineFinishSubmittedAll
+      ) {
+        value = true;
+      }
+
+      return value;
     }
   },
 
